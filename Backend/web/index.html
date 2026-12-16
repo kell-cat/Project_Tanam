@@ -1,0 +1,1878 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tani Sehat — Portal Web Admin & Tim Kreatif</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            tani: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    /* Custom scrollbar lembut */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container (Pengganti alert) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Modal Global Container -->
+  <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+    <div id="modal-box" class="bg-white rounded-2xl shadow-2xl border border-slate-100 max-w-lg w-full overflow-hidden transform transition-all">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <h3 id="modal-title" class="text-base font-bold text-slate-900">Judul Modal</h3>
+        <button onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 max-h-[80vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW 1: HALAMAN LOGIN (FR2) ==================== -->
+  <section id="login-view" class="flex-1 flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-tani-900 via-tani-800 to-emerald-950">
+    <div class="w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+      <!-- Kolom Kiri: Branding & Informasi SRS -->
+      <div class="lg:col-span-5 bg-gradient-to-b from-tani-700 to-tani-900 text-white p-8 flex flex-col justify-between relative overflow-hidden">
+        <div class="relative z-10">
+          <div class="inline-flex items-center gap-2.5 bg-white/15 backdrop-blur-xs px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide mb-6">
+            <i data-lucide="sprout" class="w-4 h-4 text-emerald-300"></i>
+            <span>PORTAL WEB MANAJEMEN</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+            Tani Sehat
+          </h1>
+          <p class="mt-2 text-emerald-100/90 text-sm leading-relaxed">
+            Sistem Deteksi Penyakit Tanaman, Toko Obat Pertanian, dan Manajemen Promo Terpadu.
+          </p>
+        </div>
+
+        <div class="relative z-10 my-8 space-y-3 text-xs text-emerald-100">
+          <div class="flex items-start gap-3 bg-white/10 p-3 rounded-xl">
+            <i data-lucide="shield-check" class="w-5 h-5 text-emerald-300 shrink-0 mt-0.5"></i>
+            <div>
+              <p class="font-bold text-white">Panel Administrator</p>
+              <p class="text-emerald-100/80 mt-0.5">Kelola data tanaman (Tomat, cabai, Jagung), stok obat, pesanan, & penjadwalan promo.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3 bg-white/10 p-3 rounded-xl">
+            <i data-lucide="clapperboard" class="w-5 h-5 text-amber-300 shrink-0 mt-0.5"></i>
+            <div>
+              <p class="font-bold text-white">Panel Tim Kreatif</p>
+              <p class="text-emerald-100/80 mt-0.5">Unggah & kelola materi video iklan, banner promo, serta aset AR 3D / VR 360°.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative z-10 text-[11px] text-emerald-200/70">
+          Institut Teknologi B.J. Habibie • Versi Web Back-Office
+        </div>
+      </div>
+
+      <!-- Kolom Kanan: Form Login & Demo Login -->
+      <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
+        <div class="mb-6">
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Masuk ke Portal Web</h2>
+          <p class="text-sm text-slate-500 mt-1">Gunakan akun khusus <strong>Admin</strong> atau <strong>Tim Kreatif</strong> sesuai peran Anda.</p>
+        </div>
+
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Alamat Email</label>
+            <div class="relative">
+              <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input
+                id="login-email"
+                type="email"
+                required
+                placeholder="admin@tanisehat.com atau kreatif@tanisehat.com"
+                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-tani-500 focus:border-tani-500 transition"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi</label>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input
+                id="login-password"
+                type="password"
+                required
+                minlength="6"
+                placeholder="Minimal 6 karakter"
+                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-tani-500 focus:border-tani-500 transition"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3 px-4 bg-tani-600 hover:bg-tani-700 text-white font-semibold rounded-xl shadow-md shadow-tani-600/20 transition flex items-center justify-center gap-2 text-sm cursor-pointer"
+          >
+            <span>Masuk ke Sistem</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <!-- Tombol Login Cepat (Demo) -->
+        <div class="mt-7 pt-6 border-t border-slate-100">
+          <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3 text-center">Akses Demo Cepat (Pengujian Peran SRS)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              type="button"
+              onclick="quickLogin('admin')"
+              class="p-3 rounded-xl border border-tani-200 bg-tani-50/70 hover:bg-tani-100/80 text-left transition flex items-center gap-3 cursor-pointer"
+            >
+              <div class="w-9 h-9 rounded-lg bg-tani-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="user-cog" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-tani-900">Login sebagai Admin</div>
+                <div class="text-[11px] text-tani-700">admin@tanisehat.com</div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onclick="quickLogin('kreatif')"
+              class="p-3 rounded-xl border border-amber-200 bg-amber-50/70 hover:bg-amber-100/80 text-left transition flex items-center gap-3 cursor-pointer"
+            >
+              <div class="w-9 h-9 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="palette" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-amber-950">Login Tim Kreatif</div>
+                <div class="text-[11px] text-amber-800">kreatif@tanisehat.com</div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 2: WORKSPACE UTAMA (ADMIN / TIM KREATIF) ==================== -->
+  <div id="app-workspace" class="hidden flex-1 flex flex-col lg:flex-row min-h-screen">
+    <!-- Mobile Header -->
+    <header class="lg:hidden bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-tani-600 text-white flex items-center justify-center">
+          <i data-lucide="sprout" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="font-bold text-slate-900 text-sm block leading-none">Tani Sehat</span>
+          <span id="mobile-role-badge" class="text-[11px] font-semibold text-tani-600">Admin Panel</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleMobileMenu()" class="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Sidebar Navigasi -->
+    <aside id="sidebar" class="hidden lg:flex flex-col w-68 bg-white border-r border-slate-200 shrink-0 justify-between z-20">
+      <div>
+        <!-- Brand Logo -->
+        <div class="p-6 border-b border-slate-100 hidden lg:flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-tani-600 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="sprout" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h1 class="font-extrabold text-slate-900 tracking-tight leading-none">Tani Sehat</h1>
+            <p class="text-[11px] font-medium text-slate-500 mt-1">Web Back-Office System</p>
+          </div>
+        </div>
+
+        <!-- Info Akun & Switch Role -->
+        <div class="p-4 mx-3 mt-4 rounded-2xl bg-slate-50 border border-slate-100">
+          <div class="flex items-center gap-3">
+            <div id="sidebar-avatar" class="w-10 h-10 rounded-full bg-tani-100 text-tani-700 font-bold flex items-center justify-center text-sm shrink-0">
+              AD
+            </div>
+            <div class="min-w-0">
+              <p id="sidebar-user-name" class="text-xs font-bold text-slate-900 truncate">Administrator Utama</p>
+              <span id="sidebar-role-pill" class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-tani-100 text-tani-800 mt-1">
+                Peran: Admin
+              </span>
+            </div>
+          </div>
+          <!-- Tombol Simulasi Ganti Akun Cepat untuk Pengujian Sinkronisasi -->
+          <button
+            onclick="switchRoleDemo()"
+            class="mt-3 w-full py-1.5 px-2.5 rounded-lg bg-white border border-slate-200 hover:border-tani-400 text-[11px] font-semibold text-slate-600 hover:text-tani-700 transition flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+            <span id="switch-role-label">Beralih ke Tim Kreatif</span>
+          </button>
+        </div>
+
+        <!-- Menu Navigasi Dinamis -->
+        <nav id="sidebar-nav" class="p-3 space-y-1 mt-2"></nav>
+      </div>
+
+      <!-- Footer Logout -->
+      <div class="p-4 border-t border-slate-100">
+        <button
+          onclick="logout()"
+          class="w-full py-2.5 px-3 rounded-xl text-rose-600 hover:bg-rose-50 font-semibold text-xs transition flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span>Keluar dari Portal</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 flex flex-col min-w-0 bg-slate-50/70">
+      <!-- Top Bar Desktop -->
+      <div class="bg-white border-b border-slate-200 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 id="page-title" class="text-lg sm:text-xl font-extrabold text-slate-900">Dashboard</h2>
+          <p id="page-subtitle" class="text-xs text-slate-500 mt-0.5">Ringkasan operasional sistem Tani Sehat</p>
+        </div>
+        <div class="flex items-center gap-3 self-end sm:self-auto">
+          <div class="text-right hidden sm:block">
+            <p class="text-xs font-semibold text-slate-700">Pemisahan Peran Aktif (NFR13)</p>
+            <p id="top-role-desc" class="text-[11px] text-slate-400">Hak akses terverifikasi</p>
+          </div>
+          <button
+            onclick="openNotificationsModal()"
+            class="relative p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-slate-700 transition cursor-pointer"
+            title="Notifikasi Sistem (FR24)"
+          >
+            <i data-lucide="bell" class="w-5 h-5"></i>
+            <span id="notif-badge" class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
+              3
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Area Render Tab -->
+      <div id="main-content" class="p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6"></div>
+    </main>
+  </div>
+
+  <!-- ==================== JAVASCRIPT STATE & LOGIKA ==================== -->
+  <script>
+    // 1. STATE TERPUSAT (Sinkronisasi antar Admin & Tim Kreatif sesuai ERD SRS)
+    const appState = {
+      currentUser: null, // { name, email, role: 'admin' | 'kreatif' }
+      activeTab: 'dashboard',
+
+      // ERD: TANAMAN & PENYAKIT (FR19 - dibatasi pada Tomat, cabai, Jagung)
+      diseases: [
+        {
+          id: 'PNY-01',
+          tanaman: 'Tomat',
+          bagian: 'Daun',
+          nama_penyakit: 'Hawar Daun (Late Blight)',
+          gejala: 'Bercak basah berwarna hijau gelap hingga cokelat kehitaman pada tepi daun, disertai lapisan putih tipis di bawah daun saat lembap.',
+          penyebab: 'Jamur Phytophthora infestans yang berkembang pesat pada kelembapan tinggi.',
+          penanganan: 'Pangkas daun terinfeksi, kurangi penyiraman dari atas, dan semprotkan fungisida berbahan aktif mankozeb atau klorotalonil.',
+          obat_ids: ['PRD-01', 'PRD-04']
+        },
+        {
+          id: 'PNY-02',
+          tanaman: 'Tomat',
+          bagian: 'Daun',
+          nama_penyakit: 'Bercak Daun Septoria',
+          gejala: 'Bercak bulat kecil dengan pusat abu-abu terang dan tepi cokelat tua pada daun bagian bawah.',
+          penyebab: 'Infeksi cendawan Septoria lycopersici dari percikan tanah yang terinfeksi.',
+          penanganan: 'Gunakan mulsa plastik, bersihkan gulma, dan aplikasikan fungisida sistemik sesuai dosis.',
+          obat_ids: ['PRD-01']
+        },
+        {
+          id: 'PNY-03',
+          tanaman: 'cabai',
+          bagian: 'Daun',
+          nama_penyakit: 'Karat Daun cabai',
+          gejala: 'Bintik-bintik kecil berwarna cokelat kemerahan (pustul) di permukaan bawah daun yang membuat daun menguning dan gugur dini.',
+          penyebab: 'Jamur Phakopsora pachyrhizi yang terbawa angin.',
+          penanganan: 'Lakukan penyemprotan fungisida berbahan aktif azoksistrobin atau difenokonazol sejak gejala awal muncul.',
+          obat_ids: ['PRD-02']
+        },
+        {
+          id: 'PNY-04',
+          tanaman: 'Jagung',
+          bagian: 'Daun',
+          nama_penyakit: 'Hawar Daun Turcicum (Bulai / Hawar)',
+          gejala: 'Bercak memanjang berbentuk elips berwarna abu-abu kehijauan hingga kecokelatan sejajar tulang daun.',
+          penyebab: 'Cendawan Exserohilum turcicum pada kondisi suhu sejuk dan berembun.',
+          penanganan: 'Rotasi tanaman, gunakan varietas tahan penyakit, dan semprot fungisida protektif.',
+          obat_ids: ['PRD-01', 'PRD-03']
+        }
+      ],
+
+      // ERD: PRODUK & KATEGORI (FR20)
+      products: [
+        {
+          id: 'PRD-01',
+          nama: 'Fungisida Dithane M-45 (Mankozeb 80%)',
+          kategori: 'Fungisida',
+          harga: 68000,
+          stok: 24,
+          deskripsi: 'Fungisida kontak berspektrum luas untuk mengendalikan hawar daun pada tomat dan jagung.'
+        },
+        {
+          id: 'PRD-02',
+          nama: 'Amistar Top 325 SC (250 ml)',
+          kategori: 'Fungisida',
+          harga: 145000,
+          stok: 12,
+          deskripsi: 'Fungisida sistemik ampuh mengatasi karat daun cabai dan bercak daun.'
+        },
+        {
+          id: 'PRD-03',
+          nama: 'Pupuk Daun Gandasil D (500 gr)',
+          kategori: 'Pupuk',
+          harga: 35000,
+          stok: 40,
+          deskripsi: 'Pupuk daun lengkap untuk memulihkan pertumbuhan vegetatif tanaman pasca serangan penyakit.'
+        },
+        {
+          id: 'PRD-04',
+          nama: 'Insektisida Curacron 500 EC (100 ml)',
+          kategori: 'Insektisida',
+          harga: 52000,
+          stok: 8,
+          deskripsi: 'Mengendalikan hama kutu kebul dan vektor virus pada tanaman tomat dan cabai.'
+        }
+      ],
+
+      // ERD: PESANAN & ITEM_PESANAN (FR21, FR25)
+      orders: [
+        {
+          id: 'ORD-202601',
+          pembeli: 'Budi Santoso (Petani Tomat)',
+          alamat: 'Jl. Poros Parepare - Pinrang Km. 12, Kec. Bacukiki',
+          metode: 'Transfer Manual',
+          bukti_url: 'https://placehold.co/400x260/ecfdf5/065f46?text=Bukti+Transfer+BRI+Rp+136.000',
+          status: 'Menunggu Pembayaran',
+          waktu: '22 Nov 2026, 10:15',
+          items: [
+            { produk_id: 'PRD-01', nama: 'Fungisida Dithane M-45 (Mankozeb 80%)', jumlah: 2, harga: 68000 }
+          ],
+          total: 136000
+        },
+        {
+          id: 'ORD-202602',
+          pembeli: 'Siti Aminah (Kelompok Tani cabai)',
+          alamat: 'Desa Mattirotasi, Kab. Sidrap',
+          metode: 'COD',
+          bukti_url: null,
+          status: 'Diproses',
+          waktu: '22 Nov 2026, 08:40',
+          items: [
+            { produk_id: 'PRD-02', nama: 'Amistar Top 325 SC (250 ml)', jumlah: 1, harga: 145000 },
+            { produk_id: 'PRD-03', nama: 'Pupuk Daun Gandasil D (500 gr)', jumlah: 2, harga: 35000 }
+          ],
+          total: 215000
+        },
+        {
+          id: 'ORD-202603',
+          pembeli: 'Hendra Wijaya',
+          alamat: 'Jl. Bau Massepe No. 45, Kota Parepare',
+          metode: 'Transfer Manual',
+          bukti_url: 'https://placehold.co/400x260/ecfdf5/065f46?text=Bukti+Transfer+BNI+Rp+52.000',
+          status: 'Dikirim',
+          waktu: '21 Nov 2026, 16:20',
+          items: [
+            { produk_id: 'PRD-04', nama: 'Insektisida Curacron 500 EC (100 ml)', jumlah: 1, harga: 52000 }
+          ],
+          total: 52000
+        }
+      ],
+
+      // ERD: KONTEN_PROMO (FR30 - Dikelola oleh Tim Kreatif)
+      creativeContents: [
+        {
+          id: 'KNT-01',
+          judul: 'Video Tutorial Atasi Hawar Daun Tomat',
+          jenis: 'Video Iklan (MP4)',
+          file_url: 'https://cdn.tanisehat.id/media/promo_tomat_hawar.mp4',
+          ukuran: '18.4 MB',
+          waktu_unggah: '20 Nov 2026',
+          tayang: 1420,
+          klik: 318,
+          ar_views: 0
+        },
+        {
+          id: 'KNT-02',
+          judul: 'Banner Diskon Panen Raya cabai',
+          jenis: 'Banner (JPG/PNG)',
+          file_url: 'https://placehold.co/600x240/059669/ffffff?text=Promo+Panen+cabai+Diskon+20%25',
+          ukuran: '1.2 MB',
+          waktu_unggah: '21 Nov 2026',
+          tayang: 2890,
+          klik: 640,
+          ar_views: 0
+        },
+        {
+          id: 'KNT-03',
+          judul: 'Model 3D Kemasan Amistar Top (AR)',
+          jenis: 'Model 3D AR (GLB)',
+          file_url: 'https://cdn.tanisehat.id/ar/amistar_top_3d.glb',
+          ukuran: '6.8 MB',
+          waktu_unggah: '22 Nov 2026',
+          tayang: 760,
+          klik: 215,
+          ar_views: 184
+        }
+      ],
+
+      // ERD: PROMO (FR31, FR32 - Dijadwalkan & Dipantau oleh Admin berdasarkan Konten Tim Kreatif)
+      promos: [
+        {
+          id: 'PRM-01',
+          konten_id: 'KNT-02',
+          produk_id: 'PRD-02',
+          judul_promo: 'Promo Musim Tanam cabai Sehat',
+          harga_promo: 120000,
+          periode_mulai: '2026-11-20',
+          periode_selesai: '2026-12-05',
+          aktif: true,
+          tayang: 2890,
+          klik: 640,
+          ar_buka: 0,
+          pesanan_promo: 34
+        },
+        {
+          id: 'PRM-02',
+          konten_id: 'KNT-03',
+          produk_id: 'PRD-02',
+          judul_promo: 'Coba Lihat Kemasan 3D AR Amistar Top',
+          harga_promo: 125000,
+          periode_mulai: '2026-11-22',
+          periode_selesai: '2026-12-10',
+          aktif: true,
+          tayang: 760,
+          klik: 215,
+          ar_buka: 184,
+          pesanan_promo: 19
+        }
+      ],
+
+      // ERD: PENGGUNA (FR22)
+      users: [
+        { id: 'USR-01', nama: 'Budi Santoso', email: 'budi.tani@gmail.com', peran: 'Pengguna (Petani)', total_deteksi: 14, total_pesanan: 5, bergabung: '10 Okt 2026' },
+        { id: 'USR-02', nama: 'Siti Aminah', email: 'siti.cabai@gmail.com', peran: 'Pengguna (Petani)', total_deteksi: 9, total_pesanan: 3, bergabung: '15 Okt 2026' },
+        { id: 'USR-03', nama: 'Hendra Wijaya', email: 'hendra.jagung@gmail.com', peran: 'Pengguna (Petani)', total_deteksi: 21, total_pesanan: 7, bergabung: '02 Nov 2026' },
+        { id: 'USR-04', nama: 'Nuranita', email: 'admin@tanisehat.com', peran: 'Admin', total_deteksi: 0, total_pesanan: 0, bergabung: '01 Okt 2026' },
+        { id: 'USR-05', nama: 'Muhammad Guntur', email: 'kreatif@tanisehat.com', peran: 'Tim Kreatif', total_deteksi: 0, total_pesanan: 0, bergabung: '01 Okt 2026' }
+      ],
+
+      // ERD: NOTIFIKASI (FR24)
+      notifications: [
+        { id: 'NTF-01', judul: 'Pesanan Baru #ORD-202601', pesan: 'Budi Santoso mengunggah bukti transfer manual sebesar Rp 136.000.', waktu: '10 menit lalu', belum_dibaca: true },
+        { id: 'NTF-02', judul: 'Konten Baru dari Tim Kreatif', pesan: 'Tim Kreatif mengunggah "Model 3D Kemasan Amistar Top (AR)" siap dijadwalkan.', waktu: '1 jam lalu', belum_dibaca: true },
+        { id: 'NTF-03', judul: 'Stok Menipis: Curacron 500 EC', pesan: 'Sisa stok produk tinggal 8 unit di gudang.', waktu: '3 jam lalu', belum_dibaca: true }
+      ]
+    };
+
+    // Helper Format Rupiah
+    function formatRp(angka) {
+      return 'Rp ' + Number(angka).toLocaleString('id-ID');
+    }
+
+    // Helper Toast Message (Pengganti alert)
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-tani-800 text-white border-tani-600',
+        warning: 'bg-amber-600 text-white border-amber-500',
+        danger: 'bg-rose-600 text-white border-rose-500',
+        info: 'bg-slate-800 text-white border-slate-600'
+      };
+      const icons = {
+        success: 'check-circle-2',
+        warning: 'alert-triangle',
+        danger: 'x-circle',
+        info: 'info'
+      };
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-xs font-medium transition-all transform translate-y-0 ${colors[type] || colors.success}`;
+      toast.innerHTML = `
+        <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i>
+        <span class="flex-1">${message}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // Helper Modal
+    function openModal(title, htmlContent) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = htmlContent;
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    // ==================== AUTENTIKASI & PERAN (FR2 & NFR13) ====================
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const pass = document.getElementById('login-password').value;
+
+      if (pass.length < 6) {
+        showToast('Kata sandi minimal 6 karakter.', 'danger');
+        return;
+      }
+
+      if (email.includes('kreatif')) {
+        loginAs('kreatif', email);
+      } else if (email.includes('admin')) {
+        loginAs('admin', email);
+      } else {
+        showToast('Portal web hanya untuk akun Admin atau Tim Kreatif (gunakan email mengandung "admin" atau "kreatif").', 'warning');
+      }
+    }
+
+    function quickLogin(role) {
+      if (role === 'admin') {
+        loginAs('admin', 'admin@tanisehat.com');
+      } else {
+        loginAs('kreatif', 'kreatif@tanisehat.com');
+      }
+    }
+
+    function loginAs(role, email) {
+      appState.currentUser = {
+        role,
+        email,
+        name: role === 'admin' ? 'Admin Tani Sehat' : 'Tim Kreatif Tani Sehat'
+      };
+      appState.activeTab = role === 'admin' ? 'admin-dashboard' : 'creative-dashboard';
+
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-workspace').classList.remove('hidden');
+
+      updateRoleUI();
+      renderContent();
+      showToast(`Berhasil masuk sebagai ${role === 'admin' ? 'Administrator' : 'Tim Kreatif'}.`, 'success');
+    }
+
+    function switchRoleDemo() {
+      if (!appState.currentUser) return;
+      const nextRole = appState.currentUser.role === 'admin' ? 'kreatif' : 'admin';
+      loginAs(nextRole, nextRole === 'admin' ? 'admin@tanisehat.com' : 'kreatif@tanisehat.com');
+    }
+
+    function logout() {
+      appState.currentUser = null;
+      document.getElementById('app-workspace').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+      document.getElementById('login-password').value = '';
+      showToast('Anda telah keluar dari portal web.', 'info');
+    }
+
+    function toggleMobileMenu() {
+      const sidebar = document.getElementById('sidebar');
+      sidebar.classList.toggle('hidden');
+      sidebar.classList.toggle('fixed');
+      sidebar.classList.toggle('inset-y-0');
+      sidebar.classList.toggle('left-0');
+      sidebar.classList.toggle('shadow-2xl');
+    }
+
+    function updateRoleUI() {
+      const isAdmin = appState.currentUser.role === 'admin';
+      document.getElementById('sidebar-user-name').textContent = appState.currentUser.name;
+      document.getElementById('sidebar-avatar').textContent = isAdmin ? 'AD' : 'TK';
+      document.getElementById('sidebar-avatar').className = isAdmin
+        ? 'w-10 h-10 rounded-full bg-tani-100 text-tani-700 font-bold flex items-center justify-center text-sm shrink-0'
+        : 'w-10 h-10 rounded-full bg-amber-100 text-amber-800 font-bold flex items-center justify-center text-sm shrink-0';
+
+      const pill = document.getElementById('sidebar-role-pill');
+      pill.textContent = isAdmin ? 'Peran: Admin' : 'Peran: Tim Kreatif';
+      pill.className = isAdmin
+        ? 'inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-tani-100 text-tani-800 mt-1'
+        : 'inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-900 mt-1';
+
+      document.getElementById('mobile-role-badge').textContent = isAdmin ? 'Panel Admin' : 'Panel Tim Kreatif';
+      document.getElementById('switch-role-label').textContent = isAdmin ? 'Beralih ke Tim Kreatif' : 'Beralih ke Panel Admin';
+      document.getElementById('top-role-desc').textContent = isAdmin
+        ? 'Akses: Data Master, Produk, Pesanan & Jadwal Promo'
+        : 'Akses: Unggah & Kelola Konten Promo (Video, Banner, AR/VR)';
+
+      updateNotifBadge();
+      renderSidebarMenu();
+    }
+
+    function updateNotifBadge() {
+      const unread = appState.notifications.filter(n => n.belum_dibaca).length;
+      const badge = document.getElementById('notif-badge');
+      badge.textContent = unread;
+      badge.style.display = unread > 0 ? 'flex' : 'none';
+    }
+
+    function renderSidebarMenu() {
+      const isAdmin = appState.currentUser.role === 'admin';
+      const menus = isAdmin
+        ? [
+            { id: 'admin-dashboard', label: 'Dashboard Admin', icon: 'layout-dashboard' },
+            { id: 'admin-diseases', label: 'Tanaman & Penyakit', icon: 'sprout' },
+            { id: 'admin-products', label: 'Produk & Stok Obat', icon: 'package' },
+            { id: 'admin-orders', label: 'Pesanan & Pembayaran', icon: 'shopping-bag' },
+            { id: 'admin-promos', label: 'Jadwal & Pantau Promo', icon: 'megaphone' },
+            { id: 'admin-users', label: 'Data Pengguna', icon: 'users' }
+          ]
+        : [
+            { id: 'creative-dashboard', label: 'Studio Tim Kreatif', icon: 'clapperboard' },
+            { id: 'creative-upload', label: 'Unggah Konten Baru', icon: 'upload-cloud' }
+          ];
+
+      const nav = document.getElementById('sidebar-nav');
+      nav.innerHTML = menus
+        .map(m => {
+          const active = appState.activeTab === m.id;
+          return `
+            <button
+              onclick="selectTab('${m.id}')"
+              class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                active
+                  ? 'bg-tani-600 text-white shadow-sm'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              }"
+            >
+              <i data-lucide="${m.icon}" class="w-4 h-4 shrink-0"></i>
+              <span>${m.label}</span>
+            </button>
+          `;
+        })
+        .join('');
+      lucide.createIcons();
+    }
+
+    function selectTab(tabId) {
+      appState.activeTab = tabId;
+      // Tutup sidebar mobile jika terbuka
+      const sidebar = document.getElementById('sidebar');
+      if (sidebar.classList.contains('fixed')) {
+        toggleMobileMenu();
+      }
+      renderSidebarMenu();
+      renderContent();
+    }
+
+    // ==================== RENDER KONTEN TIAP HALAMAN ====================
+    function renderContent() {
+      const container = document.getElementById('main-content');
+      const titleEl = document.getElementById('page-title');
+      const subEl = document.getElementById('page-subtitle');
+
+      switch (appState.activeTab) {
+        case 'admin-dashboard':
+          titleEl.textContent = 'Dashboard Administrator';
+          subEl.textContent = 'Ringkasan stok obat, pesanan masuk, jadwal promo aktif, dan aktivitas pengguna (FR19–FR25, FR31–FR32)';
+          container.innerHTML = renderAdminDashboard();
+          break;
+        case 'admin-diseases':
+          titleEl.textContent = 'Kelola Data Tanaman & Penyakit (FR19)';
+          subEl.textContent = 'Cakupan SRS: Tomat, cabai, dan Jagung beserta gejala, penanganan, dan relasi obat';
+          container.innerHTML = renderAdminDiseases();
+          break;
+        case 'admin-products':
+          titleEl.textContent = 'Kelola Produk & Stok Obat (FR20)';
+          subEl.textContent = 'Atur katalog obat pertanian, kategori, harga, dan ketersediaan stok';
+          container.innerHTML = renderAdminProducts();
+          break;
+        case 'admin-orders':
+          titleEl.textContent = 'Kelola Pesanan & Konfirmasi Bayar (FR21, FR25)';
+          subEl.textContent = 'Verifikasi bukti transfer manual, ubah status pesanan, dan pengembalian stok otomatis bila dibatalkan';
+          container.innerHTML = renderAdminOrders();
+          break;
+        case 'admin-promos':
+          titleEl.textContent = 'Penjadwalan & Pemantauan Promo (FR31, FR32)';
+          subEl.textContent = 'Pilih konten dari Tim Kreatif, tetapkan harga & jadwal promo (Admin tidak mengubah isi konten kreatif)';
+          container.innerHTML = renderAdminPromos();
+          break;
+        case 'admin-users':
+          titleEl.textContent = 'Data Pengguna Terdaftar (FR22)';
+          subEl.textContent = 'Daftar pengguna aplikasi mobile & web beserta ringkasan aktivitas deteksi dan transaksi';
+          container.innerHTML = renderAdminUsers();
+          break;
+        case 'creative-dashboard':
+          titleEl.textContent = 'Studio Konten Tim Kreatif (FR30)';
+          subEl.textContent = 'Kelola aset video iklan, banner promo, model 3D AR (GLB), dan konten VR 360° serta pantau performanya';
+          container.innerHTML = renderCreativeDashboard();
+          break;
+        case 'creative-upload':
+          titleEl.textContent = 'Unggah Konten Promo Baru (FR30 & NFR11–NFR12)';
+          subEl.textContent = 'Unggah materi kreatif sesuai standar format dan ukuran SRS agar siap dijadwalkan Admin';
+          container.innerHTML = renderCreativeUploadForm();
+          break;
+      }
+      lucide.createIcons();
+    }
+
+    // -------------------- 1. ADMIN DASHBOARD --------------------
+    function renderAdminDashboard() {
+      const pendingOrders = appState.orders.filter(o => o.status === 'Menunggu Pembayaran' || o.status === 'Diproses').length;
+      const activePromos = appState.promos.filter(p => p.aktif).length;
+      const totalStok = appState.products.reduce((acc, p) => acc + p.stok, 0);
+
+      return `
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Total Produk & Stok</span>
+              <div class="w-9 h-9 rounded-xl bg-tani-50 text-tani-600 flex items-center justify-center">
+                <i data-lucide="package" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="text-2xl font-extrabold text-slate-900">${appState.products.length} Jenis</span>
+              <span class="text-xs font-semibold text-tani-700 bg-tani-50 px-2 py-0.5 rounded-md">${totalStok} unit stok</span>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Pesanan Perlu Tindakan</span>
+              <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="text-2xl font-extrabold text-slate-900">${pendingOrders} Pesanan</span>
+              <span class="text-xs text-slate-400">dari ${appState.orders.length} total</span>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Promo Aktif Tayang</span>
+              <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <i data-lucide="megaphone" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="text-2xl font-extrabold text-slate-900">${activePromos} Promo</span>
+              <span class="text-xs text-indigo-600 font-medium">${appState.creativeContents.length} aset kreatif tersedia</span>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Total Pengguna Sistem</span>
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="text-2xl font-extrabold text-slate-900">${appState.users.length} Akun</span>
+              <span class="text-xs text-slate-400">Petani, Admin & Kreatif</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grid 2 Kolom: Pesanan Terbaru & Notifikasi Sinkronisasi Tim Kreatif -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Pesanan Masuk Terbaru</h3>
+              <button onclick="selectTab('admin-orders')" class="text-xs font-semibold text-tani-600 hover:text-tani-700 cursor-pointer">
+                Kelola Semua →
+              </button>
+            </div>
+            <div class="divide-y divide-slate-100">
+              ${appState.orders
+                .map(
+                  o => `
+                <div class="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-bold text-slate-900">${o.id}</span>
+                      <span class="text-[11px] px-2 py-0.5 rounded-full font-semibold ${getStatusBadgeClass(o.status)}">${o.status}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1">${o.pembeli} • <span class="font-medium">${o.metode}</span></p>
+                  </div>
+                  <div class="text-left sm:text-right">
+                    <p class="text-sm font-bold text-slate-900">${formatRp(o.total)}</p>
+                    <p class="text-[11px] text-slate-400">${o.waktu}</p>
+                  </div>
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Notifikasi & Konten Siap Tayang</h3>
+              <span class="text-[11px] font-semibold text-tani-700 bg-tani-50 px-2.5 py-0.5 rounded-full">FR24</span>
+            </div>
+            <div class="p-4 space-y-3">
+              ${appState.notifications
+                .map(
+                  n => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-800">${n.judul}</span>
+                    <span class="text-[10px] text-slate-400">${n.waktu}</span>
+                  </div>
+                  <p class="text-xs text-slate-600 mt-1 leading-relaxed">${n.pesan}</p>
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------- 2. ADMIN: TANAMAN & PENYAKIT (FR19) --------------------
+    function renderAdminDiseases() {
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 sm:px-6 rounded-2xl border border-slate-200/80">
+          <div class="text-xs text-slate-600">
+            Menampilkan <strong>${appState.diseases.length} data penyakit</strong> pada tanaman yang didukung sistem (Tomat, cabai, Jagung).
+          </div>
+          <button
+            onclick="openDiseaseFormModal()"
+            class="px-4 py-2.5 rounded-xl bg-tani-600 hover:bg-tani-700 text-white text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer shrink-0"
+          >
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Tambah Data Penyakit</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${appState.diseases
+            .map(d => {
+              const relatedMeds = d.obat_ids
+                .map(oid => appState.products.find(p => p.id === oid)?.nama)
+                .filter(Boolean);
+              return `
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between">
+                <div>
+                  <div class="flex items-start justify-between gap-3">
+                    <div>
+                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-tani-50 text-tani-700">
+                        <i data-lucide="leaf" class="w-3 h-3"></i> ${d.tanaman} (${d.bagian})
+                      </span>
+                      <h3 class="text-base font-bold text-slate-900 mt-2">${d.nama_penyakit}</h3>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <button onclick="openDiseaseFormModal('${d.id}')" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-tani-600 transition cursor-pointer" title="Ubah">
+                        <i data-lucide="pencil" class="w-4 h-4"></i>
+                      </button>
+                      <button onclick="deleteDisease('${d.id}')" class="p-2 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer" title="Hapus">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="mt-3 space-y-2 text-xs text-slate-600">
+                    <p><strong class="text-slate-800">Gejala:</strong> ${d.gejala}</p>
+                    <p><strong class="text-slate-800">Penanganan:</strong> ${d.penanganan}</p>
+                  </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100">
+                  <p class="text-[11px] font-semibold text-slate-500 mb-1.5">Relasi Obat Direkomendasikan:</p>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${
+                      relatedMeds.length
+                        ? relatedMeds
+                            .map(
+                              m => `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-800 text-[11px] font-medium">${m}</span>`
+                            )
+                            .join('')
+                        : '<span class="text-[11px] text-slate-400 italic">Belum ada obat direlasikan</span>'
+                    }
+                  </div>
+                </div>
+              </div>
+            `;
+            })
+            .join('')}
+        </div>
+      `;
+    }
+
+    function openDiseaseFormModal(diseaseId = null) {
+      const item = diseaseId ? appState.diseases.find(d => d.id === diseaseId) : null;
+      const productCheckboxes = appState.products
+        .map(p => {
+          const checked = item && item.obat_ids.includes(p.id) ? 'checked' : '';
+          return `
+            <label class="flex items-center gap-2.5 p-2 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs">
+              <input type="checkbox" name="disease-meds" value="${p.id}" ${checked} class="rounded text-tani-600 focus:ring-tani-500" />
+              <span class="font-medium text-slate-800">${p.nama}</span>
+            </label>
+          `;
+        })
+        .join('');
+
+      openModal(
+        item ? 'Ubah Data Penyakit Tanaman' : 'Tambah Data Penyakit Baru',
+        `
+        <form onsubmit="saveDisease(event, '${diseaseId || ''}')" class="space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Tanaman (Cakupan SRS)</label>
+              <select id="d-tanaman" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-medium">
+                <option value="Tomat" ${item?.tanaman === 'Tomat' ? 'selected' : ''}>Tomat</option>
+                <option value="cabai" ${item?.tanaman === 'cabai' ? 'selected' : ''}>cabai</option>
+                <option value="Jagung" ${item?.tanaman === 'Jagung' ? 'selected' : ''}>Jagung</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Bagian Tanaman</label>
+              <input id="d-bagian" type="text" value="${item?.bagian || 'Daun'}" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Penyakit</label>
+            <input id="d-nama" type="text" value="${item?.nama_penyakit || ''}" required placeholder="Contoh: Bercak Kering (Early Blight)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Gejala</label>
+            <textarea id="d-gejala" rows="2" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">${item?.gejala || ''}</textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Cara Penanganan</label>
+            <textarea id="d-penanganan" rows="2" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">${item?.penanganan || ''}</textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Relasi Obat yang Direkomendasikan</label>
+            <div class="space-y-1.5 max-h-36 overflow-y-auto pr-1">
+              ${productCheckboxes}
+            </div>
+          </div>
+
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-tani-600 hover:bg-tani-700 text-white text-xs font-semibold cursor-pointer">Simpan Data</button>
+          </div>
+        </form>
+      `
+      );
+    }
+
+    function saveDisease(e, id) {
+      e.preventDefault();
+      const tanaman = document.getElementById('d-tanaman').value;
+      const bagian = document.getElementById('d-bagian').value.trim();
+      const nama_penyakit = document.getElementById('d-nama').value.trim();
+      const gejala = document.getElementById('d-gejala').value.trim();
+      const penanganan = document.getElementById('d-penanganan').value.trim();
+      const obat_ids = Array.from(document.querySelectorAll('input[name="disease-meds"]:checked')).map(el => el.value);
+
+      if (id) {
+        const idx = appState.diseases.findIndex(d => d.id === id);
+        if (idx !== -1) {
+          appState.diseases[idx] = { ...appState.diseases[idx], tanaman, bagian, nama_penyakit, gejala, penanganan, obat_ids };
+          showToast('Data penyakit berhasil diperbarui.');
+        }
+      } else {
+        appState.diseases.unshift({
+          id: 'PNY-' + String(Date.now()).slice(-3),
+          tanaman,
+          bagian,
+          nama_penyakit,
+          gejala,
+          penyebab: 'Patogen tanaman teridentifikasi',
+          penanganan,
+          obat_ids
+        });
+        showToast('Data penyakit baru berhasil ditambahkan.');
+      }
+      closeModal();
+      renderContent();
+    }
+
+    function deleteDisease(id) {
+      appState.diseases = appState.diseases.filter(d => d.id !== id);
+      showToast('Data penyakit telah dihapus.', 'info');
+      renderContent();
+    }
+
+    // -------------------- 3. ADMIN: PRODUK & STOK OBAT (FR20) --------------------
+    function renderAdminProducts() {
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 sm:px-6 rounded-2xl border border-slate-200/80">
+          <div class="text-xs text-slate-600">
+            Total <strong>${appState.products.length} produk obat</strong> terdaftar di katalog Toko Obat Tani Sehat.
+          </div>
+          <button
+            onclick="openProductFormModal()"
+            class="px-4 py-2.5 rounded-xl bg-tani-600 hover:bg-tani-700 text-white text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer shrink-0"
+          >
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Tambah Produk Obat</span>
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <th class="py-3.5 px-5">Nama Produk Obat</th>
+                  <th class="py-3.5 px-4">Kategori</th>
+                  <th class="py-3.5 px-4">Harga</th>
+                  <th class="py-3.5 px-4">Stok Tersedia</th>
+                  <th class="py-3.5 px-5 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs">
+                ${appState.products
+                  .map(
+                    p => `
+                  <tr class="hover:bg-slate-50/70 transition">
+                    <td class="py-4 px-5">
+                      <p class="font-bold text-slate-900">${p.nama}</p>
+                      <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-1">${p.deskripsi}</p>
+                    </td>
+                    <td class="py-4 px-4">
+                      <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold text-[11px]">${p.kategori}</span>
+                    </td>
+                    <td class="py-4 px-4 font-bold text-slate-900">${formatRp(p.harga)}</td>
+                    <td class="py-4 px-4">
+                      <div class="inline-flex items-center gap-2">
+                        <button onclick="adjustStock('${p.id}', -1)" class="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 cursor-pointer">-</button>
+                        <span class="font-extrabold min-w-[2.5rem] text-center ${p.stok <= 5 ? 'text-rose-600' : 'text-tani-700'}">${p.stok} unit</span>
+                        <button onclick="adjustStock('${p.id}', 1)" class="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 cursor-pointer">+</button>
+                      </div>
+                    </td>
+                    <td class="py-4 px-5 text-right">
+                      <div class="inline-flex items-center gap-1">
+                        <button onclick="openProductFormModal('${p.id}')" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-tani-600 cursor-pointer" title="Edit Produk">
+                          <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="deleteProduct('${p.id}')" class="p-2 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 cursor-pointer" title="Hapus Produk">
+                          <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                `
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function adjustStock(productId, delta) {
+      const prod = appState.products.find(p => p.id === productId);
+      if (!prod) return;
+      prod.stok = Math.max(0, prod.stok + delta);
+      renderContent();
+    }
+
+    function openProductFormModal(productId = null) {
+      const prod = productId ? appState.products.find(p => p.id === productId) : null;
+      openModal(
+        prod ? 'Ubah Produk Obat' : 'Tambah Produk Obat Baru',
+        `
+        <form onsubmit="saveProduct(event, '${productId || ''}')" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Produk Obat</label>
+            <input id="p-nama" type="text" value="${prod?.nama || ''}" required placeholder="Contoh: Fungisida Antracol 70 WP" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
+              <select id="p-kategori" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-medium">
+                <option value="Fungisida" ${prod?.kategori === 'Fungisida' ? 'selected' : ''}>Fungisida</option>
+                <option value="Insektisida" ${prod?.kategori === 'Insektisida' ? 'selected' : ''}>Insektisida</option>
+                <option value="Pupuk" ${prod?.kategori === 'Pupuk' ? 'selected' : ''}>Pupuk</option>
+                <option value="Lainnya" ${prod?.kategori === 'Lainnya' ? 'selected' : ''}>Lainnya</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Harga (Rp)</label>
+              <input id="p-harga" type="number" min="1000" value="${prod?.harga || 50000}" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Stok Awal</label>
+              <input id="p-stok" type="number" min="0" value="${prod?.stok ?? 15}" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Singkat</label>
+            <textarea id="p-deskripsi" rows="2" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">${prod?.deskripsi || ''}</textarea>
+          </div>
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-tani-600 hover:bg-tani-700 text-white text-xs font-semibold cursor-pointer">Simpan Produk</button>
+          </div>
+        </form>
+      `
+      );
+    }
+
+    function saveProduct(e, id) {
+      e.preventDefault();
+      const nama = document.getElementById('p-nama').value.trim();
+      const kategori = document.getElementById('p-kategori').value;
+      const harga = Number(document.getElementById('p-harga').value);
+      const stok = Number(document.getElementById('p-stok').value);
+      const deskripsi = document.getElementById('p-deskripsi').value.trim();
+
+      if (id) {
+        const idx = appState.products.findIndex(p => p.id === id);
+        if (idx !== -1) {
+          appState.products[idx] = { ...appState.products[idx], nama, kategori, harga, stok, deskripsi };
+          showToast('Produk obat berhasil diperbarui.');
+        }
+      } else {
+        appState.products.unshift({
+          id: 'PRD-' + String(Date.now()).slice(-3),
+          nama,
+          kategori,
+          harga,
+          stok,
+          deskripsi
+        });
+        showToast('Produk obat baru berhasil ditambahkan.');
+      }
+      closeModal();
+      renderContent();
+    }
+
+    function deleteProduct(id) {
+      appState.products = appState.products.filter(p => p.id !== id);
+      showToast('Produk dihapus dari katalog.', 'info');
+      renderContent();
+    }
+
+    // -------------------- 4. ADMIN: PESANAN & PEMBAYARAN (FR21, FR25) --------------------
+    function getStatusBadgeClass(status) {
+      switch (status) {
+        case 'Menunggu Pembayaran':
+          return 'bg-amber-100 text-amber-800';
+        case 'Diproses':
+          return 'bg-blue-100 text-blue-800';
+        case 'Dikirim':
+          return 'bg-indigo-100 text-indigo-800';
+        case 'Selesai':
+          return 'bg-emerald-100 text-emerald-800';
+        case 'Dibatalkan':
+          return 'bg-rose-100 text-rose-800';
+        default:
+          return 'bg-slate-100 text-slate-700';
+      }
+    }
+
+    function renderAdminOrders() {
+      return `
+        <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-4 flex items-start gap-3 text-xs text-amber-900">
+          <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+          <div>
+            <strong>Aturan Bisnis SRS (FR21 & FR25):</strong> Untuk metode <em>Transfer Manual</em>, konfirmasi bukti pembayaran sebelum memproses pesanan. Jika status diubah menjadi <strong>Dibatalkan</strong>, stok produk akan <strong>otomatis dikembalikan</strong> ke inventaris.
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          ${appState.orders
+            .map(
+              o => `
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-sm font-extrabold text-slate-900">${o.id}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${getStatusBadgeClass(o.status)}">${o.status}</span>
+                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">${o.metode}</span>
+                  </div>
+                  <p class="text-xs font-semibold text-slate-800 mt-1.5">${o.pembeli}</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5"><i data-lucide="map-pin" class="w-3 h-3 inline mr-1"></i>${o.alamat}</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  ${
+                    o.bukti_url
+                      ? `<button onclick="previewPaymentProof('${o.id}')" class="px-3 py-2 rounded-xl border border-tani-200 bg-tani-50 hover:bg-tani-100 text-tani-800 text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                          <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                          <span>Lihat Bukti Transfer</span>
+                        </button>`
+                      : ''
+                  }
+
+                  <select
+                    onchange="updateOrderStatus('${o.id}', this.value)"
+                    ${o.status === 'Dibatalkan' ? 'disabled' : ''}
+                    class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white focus:ring-2 focus:ring-tani-500 cursor-pointer disabled:opacity-50"
+                  >
+                    <option value="Menunggu Pembayaran" ${o.status === 'Menunggu Pembayaran' ? 'selected' : ''}>Menunggu Pembayaran</option>
+                    <option value="Diproses" ${o.status === 'Diproses' ? 'selected' : ''}>Diproses</option>
+                    <option value="Dikirim" ${o.status === 'Dikirim' ? 'selected' : ''}>Dikirim</option>
+                    <option value="Selesai" ${o.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
+                    <option value="Dibatalkan" ${o.status === 'Dibatalkan' ? 'selected' : ''}>Dibatalkan (Kembalikan Stok)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <div class="space-y-1">
+                  ${o.items
+                    .map(
+                      it => `<p class="text-slate-600">• <strong>${it.jumlah}x</strong> ${it.nama} (${formatRp(it.harga)})</p>`
+                    )
+                    .join('')}
+                </div>
+                <div class="text-left sm:text-right">
+                  <span class="text-[11px] text-slate-400 block">Total Pembayaran</span>
+                  <span class="text-base font-extrabold text-tani-700">${formatRp(o.total)}</span>
+                </div>
+              </div>
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+      `;
+    }
+
+    function previewPaymentProof(orderId) {
+      const order = appState.orders.find(o => o.id === orderId);
+      if (!order || !order.bukti_url) return;
+      openModal(
+        `Konfirmasi Bukti Transfer — ${order.id}`,
+        `
+        <div class="space-y-4">
+          <img src="${order.bukti_url}" alt="Bukti Transfer" class="w-full rounded-xl border border-slate-200 object-cover" />
+          <div class="text-xs text-slate-600 space-y-1">
+            <p><strong>Pembeli:</strong> ${order.pembeli}</p>
+            <p><strong>Total Tagihan:</strong> ${formatRp(order.total)}</p>
+            <p><strong>Status Saat Ini:</strong> ${order.status}</p>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer">Tutup</button>
+            ${
+              order.status === 'Menunggu Pembayaran'
+                ? `<button onclick="updateOrderStatus('${order.id}', 'Diproses'); closeModal();" class="px-4 py-2 rounded-xl bg-tani-600 hover:bg-tani-700 text-white text-xs font-semibold cursor-pointer">Konfirmasi & Proses Pesanan</button>`
+                : ''
+            }
+          </div>
+        </div>
+      `
+      );
+    }
+
+    function updateOrderStatus(orderId, newStatus) {
+      const order = appState.orders.find(o => o.id === orderId);
+      if (!order || order.status === newStatus) return;
+
+      const prevStatus = order.status;
+      order.status = newStatus;
+
+      // FR21: Jika pesanan dibatalkan, sistem mengembalikan stok produk
+      if (newStatus === 'Dibatalkan' && prevStatus !== 'Dibatalkan') {
+        order.items.forEach(item => {
+          const prod = appState.products.find(p => p.id === item.produk_id);
+          if (prod) {
+            prod.stok += item.jumlah;
+          }
+        });
+        showToast(`Pesanan ${orderId} dibatalkan. Stok produk otomatis dikembalikan!`, 'warning');
+      } else {
+        showToast(`Status pesanan ${orderId} diperbarui menjadi "${newStatus}" & notifikasi dikirim ke pengguna.`);
+      }
+      renderContent();
+    }
+
+    // -------------------- 5. ADMIN: JADWAL & PANTAU PROMO (FR31, FR32) --------------------
+    function renderAdminPromos() {
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 sm:px-6 rounded-2xl border border-slate-200/80">
+          <div class="text-xs text-slate-600">
+            Admin memilih konten siap tayang dari <strong>Tim Kreatif (${appState.creativeContents.length} aset tersedia)</strong> dan menetapkan harga serta jadwal tayang.
+          </div>
+          <button
+            onclick="openSchedulePromoModal()"
+            class="px-4 py-2.5 rounded-xl bg-tani-600 hover:bg-tani-700 text-white text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer shrink-0"
+          >
+            <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+            <span>Jadwalkan Promo Baru</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${appState.promos
+            .map(prm => {
+              const konten = appState.creativeContents.find(k => k.id === prm.konten_id);
+              const produk = appState.products.find(p => p.id === prm.produk_id);
+              return `
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between">
+                <div>
+                  <div class="flex items-start justify-between gap-3">
+                    <div>
+                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                        prm.aktif ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'
+                      }">
+                        ${prm.aktif ? '● Aktif Tayang' : '○ Nonaktif'}
+                      </span>
+                      <h3 class="text-base font-bold text-slate-900 mt-2">${prm.judul_promo}</h3>
+                    </div>
+                    <button
+                      onclick="togglePromoActive('${prm.id}')"
+                      class="px-3 py-1.5 rounded-lg border text-[11px] font-semibold cursor-pointer ${
+                        prm.aktif
+                          ? 'border-rose-200 text-rose-600 hover:bg-rose-50'
+                          : 'border-tani-200 text-tani-700 hover:bg-tani-50'
+                      }"
+                    >
+                      ${prm.aktif ? 'Nonaktifkan' : 'Aktifkan'}
+                    </button>
+                  </div>
+
+                  <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1">
+                    <p><strong class="text-slate-700">Konten Kreatif:</strong> ${konten ? `${konten.judul} (${konten.jenis})` : 'Konten dihapus'}</p>
+                    <p><strong class="text-slate-700">Produk:</strong> ${produk ? produk.nama : '-'}</p>
+                    <p><strong class="text-slate-700">Harga Promo:</strong> <span class="text-tani-700 font-bold">${formatRp(prm.harga_promo)}</span> ${
+                produk ? `<span class="line-through text-slate-400 text-[11px]">${formatRp(produk.harga)}</span>` : ''
+              }</p>
+                    <p><strong class="text-slate-700">Periode Tayang:</strong> ${prm.periode_mulai} s/d ${prm.periode_selesai}</p>
+                  </div>
+                </div>
+
+                <!-- Statistik Performa Promo (FR32) -->
+                <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-4 gap-2 text-center">
+                  <div class="p-2 rounded-lg bg-slate-50">
+                    <span class="block text-[10px] text-slate-400 font-medium">Tayangan</span>
+                    <span class="text-xs font-extrabold text-slate-800">${prm.tayang}</span>
+                  </div>
+                  <div class="p-2 rounded-lg bg-slate-50">
+                    <span class="block text-[10px] text-slate-400 font-medium">Klik</span>
+                    <span class="text-xs font-extrabold text-slate-800">${prm.klik}</span>
+                  </div>
+                  <div class="p-2 rounded-lg bg-slate-50">
+                    <span class="block text-[10px] text-slate-400 font-medium">Buka AR</span>
+                    <span class="text-xs font-extrabold text-indigo-700">${prm.ar_buka}</span>
+                  </div>
+                  <div class="p-2 rounded-lg bg-tani-50">
+                    <span class="block text-[10px] text-tani-700 font-medium">Pesanan</span>
+                    <span class="text-xs font-extrabold text-tani-800">${prm.pesanan_promo}</span>
+                  </div>
+                </div>
+              </div>
+            `;
+            })
+            .join('')}
+        </div>
+      `;
+    }
+
+    function openSchedulePromoModal() {
+      const contentOptions = appState.creativeContents
+        .map(k => `<option value="${k.id}">${k.judul} — [${k.jenis}]</option>`)
+        .join('');
+      const productOptions = appState.products
+        .map(p => `<option value="${p.id}">${p.nama} (Normal: ${formatRp(p.harga)})</option>`)
+        .join('');
+
+      openModal(
+        'Tambah & Jadwalkan Promo (FR31)',
+        `
+        <form onsubmit="saveNewPromo(event)" class="space-y-4">
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+            Sesuai <strong>NFR13</strong>, Admin memilih aset yang sudah diunggah Tim Kreatif tanpa mengubah isi media kreatifnya.
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Kampanye Promo</label>
+            <input id="prm-judul" type="text" required placeholder="Contoh: Promo Spesial Akhir Tahun Obat Tomat" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Konten dari Tim Kreatif</label>
+            <select id="prm-konten" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-medium">
+              ${contentOptions}
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Produk yang Dipromosikan</label>
+            <select id="prm-produk" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-medium">
+              ${productOptions}
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Harga Promo (Rp)</label>
+              <input id="prm-harga" type="number" min="1000" value="55000" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Mulai Tayang</label>
+              <input id="prm-mulai" type="date" value="2026-11-22" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Selesai Tayang</label>
+              <input id="prm-selesai" type="date" value="2026-12-15" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+            </div>
+          </div>
+
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-tani-600 hover:bg-tani-700 text-white text-xs font-semibold cursor-pointer">Aktifkan & Tayangkan Promo</button>
+          </div>
+        </form>
+      `
+      );
+    }
+
+    function saveNewPromo(e) {
+      e.preventDefault();
+      const judul_promo = document.getElementById('prm-judul').value.trim();
+      const konten_id = document.getElementById('prm-konten').value;
+      const produk_id = document.getElementById('prm-produk').value;
+      const harga_promo = Number(document.getElementById('prm-harga').value);
+      const periode_mulai = document.getElementById('prm-mulai').value;
+      const periode_selesai = document.getElementById('prm-selesai').value;
+
+      appState.promos.unshift({
+        id: 'PRM-' + String(Date.now()).slice(-3),
+        konten_id,
+        produk_id,
+        judul_promo,
+        harga_promo,
+        periode_mulai,
+        periode_selesai,
+        aktif: true,
+        tayang: 1,
+        klik: 0,
+        ar_buka: 0,
+        pesanan_promo: 0
+      });
+
+      closeModal();
+      renderContent();
+      showToast('Promo berhasil dijadwalkan dan ditayangkan ke aplikasi mobile & web!');
+    }
+
+    function togglePromoActive(id) {
+      const prm = appState.promos.find(p => p.id === id);
+      if (!prm) return;
+      prm.aktif = !prm.aktif;
+      renderContent();
+      showToast(`Promo "${prm.judul_promo}" sekarang ${prm.aktif ? 'Aktif' : 'Nonaktif'}.`, 'info');
+    }
+
+    // -------------------- 6. ADMIN: DATA PENGGUNA (FR22) --------------------
+    function renderAdminUsers() {
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <th class="py-3.5 px-5">Nama Pengguna</th>
+                  <th class="py-3.5 px-4">Email</th>
+                  <th class="py-3.5 px-4">Peran</th>
+                  <th class="py-3.5 px-4 text-center">Jumlah Deteksi</th>
+                  <th class="py-3.5 px-4 text-center">Jumlah Pesanan</th>
+                  <th class="py-3.5 px-5 text-right">Tanggal Bergabung</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs">
+                ${appState.users
+                  .map(
+                    u => `
+                  <tr class="hover:bg-slate-50/70">
+                    <td class="py-3.5 px-5 font-bold text-slate-900">${u.nama}</td>
+                    <td class="py-3.5 px-4 text-slate-600">${u.email}</td>
+                    <td class="py-3.5 px-4">
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                        u.peran === 'Admin'
+                          ? 'bg-tani-100 text-tani-800'
+                          : u.peran === 'Tim Kreatif'
+                          ? 'bg-amber-100 text-amber-800'
+                          : 'bg-slate-100 text-slate-700'
+                      }">${u.peran}</span>
+                    </td>
+                    <td class="py-3.5 px-4 text-center font-bold text-slate-800">${u.total_deteksi}x</td>
+                    <td class="py-3.5 px-4 text-center font-bold text-tani-700">${u.total_pesanan}x</td>
+                    <td class="py-3.5 px-5 text-right text-slate-500">${u.bergabung}</td>
+                  </tr>
+                `
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------- 7. TIM KREATIF: STUDIO & UNGGAH KONTEN (FR30) --------------------
+    function renderCreativeDashboard() {
+      const totalTayang = appState.creativeContents.reduce((a, c) => a + c.tayang, 0);
+      const totalKlik = appState.creativeContents.reduce((a, c) => a + c.klik, 0);
+      const totalAR = appState.creativeContents.reduce((a, c) => a + c.ar_views, 0);
+
+      return `
+        <!-- KPI Statistik Konten Kreatif -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+            <span class="text-xs font-semibold text-slate-500">Total Konten Diunggah</span>
+            <p class="text-2xl font-extrabold text-slate-900 mt-2">${appState.creativeContents.length} Aset</p>
+            <span class="text-[11px] text-tani-700 font-medium">Siap dipilih Admin</span>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+            <span class="text-xs font-semibold text-slate-500">Total Tayangan (Views)</span>
+            <p class="text-2xl font-extrabold text-slate-900 mt-2">${totalTayang.toLocaleString('id-ID')}</p>
+            <span class="text-[11px] text-slate-400">Beranda & Halaman Toko</span>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+            <span class="text-xs font-semibold text-slate-500">Total Klik Promo</span>
+            <p class="text-2xl font-extrabold text-tani-700 mt-2">${totalKlik.toLocaleString('id-ID')}</p>
+            <span class="text-[11px] text-slate-400">CTR ${totalTayang ? ((totalKlik / totalTayang) * 100).toFixed(1) : 0}%</span>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+            <span class="text-xs font-semibold text-slate-500">Interaksi AR 3D / 360°</span>
+            <p class="text-2xl font-extrabold text-indigo-700 mt-2">${totalAR.toLocaleString('id-ID')}</p>
+            <span class="text-[11px] text-slate-400">Modul Opsional FR33/FR34</span>
+          </div>
+        </div>
+
+        <!-- Bar Aksi -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 sm:px-6 rounded-2xl border border-slate-200/80">
+          <div class="text-xs text-slate-600">
+            Konten yang Anda unggah akan otomatis muncul di daftar pilihan konten <strong>Panel Admin</strong>.
+          </div>
+          <button
+            onclick="selectTab('creative-upload')"
+            class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer shrink-0"
+          >
+            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+            <span>Unggah Konten Baru</span>
+          </button>
+        </div>
+
+        <!-- Daftar Konten Kreatif -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          ${appState.creativeContents
+            .map(
+              k => `
+            <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs flex flex-col justify-between">
+              <div>
+                <div class="h-36 bg-slate-100 relative flex items-center justify-center overflow-hidden">
+                  ${
+                    k.jenis.includes('Banner')
+                      ? `<img src="${k.file_url}" alt="${k.judul}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x240/059669/ffffff?text=Banner+Promo'" />`
+                      : `<div class="text-center p-4">
+                          <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center ${
+                            k.jenis.includes('AR') || k.jenis.includes('360')
+                              ? 'bg-indigo-100 text-indigo-700'
+                              : 'bg-amber-100 text-amber-700'
+                          }">
+                            <i data-lucide="${k.jenis.includes('AR') || k.jenis.includes('360') ? 'box' : 'video'}" class="w-6 h-6"></i>
+                          </div>
+                          <p class="text-[11px] font-semibold text-slate-600 mt-2 truncate max-w-[200px]">${k.file_url}</p>
+                        </div>`
+                  }
+                  <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-slate-900/75 backdrop-blur-xs text-white text-[10px] font-bold">
+                    ${k.jenis}
+                  </span>
+                </div>
+
+                <div class="p-4">
+                  <h3 class="text-sm font-bold text-slate-900">${k.judul}</h3>
+                  <p class="text-[11px] text-slate-400 mt-1">Diunggah: ${k.waktu_unggah} • Ukuran: ${k.ukuran}</p>
+
+                  <div class="mt-3 grid grid-cols-3 gap-1.5 text-center bg-slate-50 p-2 rounded-xl text-[11px]">
+                    <div>
+                      <span class="text-slate-400 block text-[10px]">Tayang</span>
+                      <strong class="text-slate-800">${k.tayang}</strong>
+                    </div>
+                    <div>
+                      <span class="text-slate-400 block text-[10px]">Klik</span>
+                      <strong class="text-tani-700">${k.klik}</strong>
+                    </div>
+                    <div>
+                      <span class="text-slate-400 block text-[10px]">AR/360°</span>
+                      <strong class="text-indigo-700">${k.ar_views}</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="px-4 py-3 bg-slate-50/70 border-t border-slate-100 flex items-center justify-end gap-2">
+                <button onclick="openEditCreativeModal('${k.id}')" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">
+                  Edit
+                </button>
+                <button onclick="deleteCreativeContent('${k.id}')" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-xs font-semibold text-rose-600 cursor-pointer">
+                  Hapus
+                </button>
+              </div>
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+      `;
+    }
+
+    function renderCreativeUploadForm() {
+      return `
+        <div class="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-xs">
+          <form onsubmit="submitCreativeContent(event)" class="space-y-5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Judul Konten Promo</label>
+              <input
+                id="cr-judul"
+                type="text"
+                required
+                placeholder="Contoh: Video Iklan Fungisida Tomat Anti Hawar"
+                class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Jenis Media Konten (FR30)</label>
+              <select id="cr-jenis" onchange="updateFormatHint()" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-medium bg-white">
+                <option value="Video Iklan (MP4)">Video Iklan (Format MP4 — Maks 50 MB)</option>
+                <option value="Banner (JPG/PNG)">Banner Promo (Format JPG/PNG — Maks 2 MB)</option>
+                <option value="Model 3D AR (GLB)">Aset AR 3D Produk (Format GLB — Maks 10 MB)</option>
+                <option value="Foto/Video 360° (VR)">Konten Panorama 360° VR</option>
+              </select>
+              <p id="cr-format-hint" class="text-[11px] text-slate-500 mt-1.5">
+                Spesifikasi NFR12: Video promo berformat MP4 maksimal 50 MB untuk streaming lancar.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">URL Media / Simulasi File Unggahan</label>
+                <input
+                  id="cr-url"
+                  type="text"
+                  required
+                  value="https://cdn.tanisehat.id/media/promo_baru_2026.mp4"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-200 text-xs"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Ukuran File</label>
+                <input
+                  id="cr-ukuran"
+                  type="text"
+                  required
+                  value="14.2 MB"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-200 text-xs"
+                />
+              </div>
+            </div>
+
+            <div class="pt-3 flex items-center justify-end gap-3 border-t border-slate-100">
+              <button type="button" onclick="selectTab('creative-dashboard')" class="px-5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
+                Batal
+              </button>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm cursor-pointer flex items-center gap-2">
+                <i data-lucide="check" class="w-4 h-4"></i>
+                <span>Unggah & Kirim Notifikasi ke Admin</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function updateFormatHint() {
+      const jenis = document.getElementById('cr-jenis').value;
+      const hint = document.getElementById('cr-format-hint');
+      const urlInput = document.getElementById('cr-url');
+      if (jenis.includes('Banner')) {
+        hint.textContent = 'Spesifikasi NFR12: Banner berformat JPG atau PNG maksimal 2 MB.';
+        urlInput.value = 'https://placehold.co/600x240/047857/ffffff?text=Banner+Promo+Baru+Tani+Sehat';
+      } else if (jenis.includes('AR')) {
+        hint.textContent = 'Spesifikasi NFR11: Model 3D untuk AR berformat GLB berukuran maksimal 10 MB.';
+        urlInput.value = 'https://cdn.tanisehat.id/ar/produk_pupuk_3d.glb';
+      } else if (jenis.includes('360')) {
+        hint.textContent = 'Spesifikasi NFR11: Foto atau video panorama 360° dimuat kurang dari 5 detik.';
+        urlInput.value = 'https://cdn.tanisehat.id/vr/lahan_percontohan_360.mp4';
+      } else {
+        hint.textContent = 'Spesifikasi NFR12: Video promo berformat MP4 maksimal 50 MB untuk streaming lancar.';
+        urlInput.value = 'https://cdn.tanisehat.id/media/promo_baru_2026.mp4';
+      }
+    }
+
+    function submitCreativeContent(e) {
+      e.preventDefault();
+      const judul = document.getElementById('cr-judul').value.trim();
+      const jenis = document.getElementById('cr-jenis').value;
+      const file_url = document.getElementById('cr-url').value.trim();
+      const ukuran = document.getElementById('cr-ukuran').value.trim();
+
+      const newContent = {
+        id: 'KNT-' + String(Date.now()).slice(-3),
+        judul,
+        jenis,
+        file_url,
+        ukuran,
+        waktu_unggah: 'Baru saja',
+        tayang: 0,
+        klik: 0,
+        ar_views: 0
+      };
+
+      appState.creativeContents.unshift(newContent);
+
+      // Kirim notifikasi ke Admin sesuai Activity Diagram 4.2.5
+      appState.notifications.unshift({
+        id: 'NTF-' + String(Date.now()).slice(-3),
+        judul: 'Konten Promo Baru dari Tim Kreatif',
+        pesan: `Tim Kreatif mengunggah "${judul}" (${jenis}) dan siap dijadwalkan.`,
+        waktu: 'Baru saja',
+        belum_dibaca: true
+      });
+      updateNotifBadge();
+
+      selectTab('creative-dashboard');
+      showToast('Konten berhasil diunggah! Admin telah menerima notifikasi & dapat menjadwalkannya.');
+    }
+
+    function openEditCreativeModal(id) {
+      const k = appState.creativeContents.find(item => item.id === id);
+      if (!k) return;
+      openModal(
+        'Ubah Konten Promo (FR30)',
+        `
+        <form onsubmit="saveEditCreative(event, '${id}')" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Konten</label>
+            <input id="edit-cr-judul" type="text" value="${k.judul}" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">URL Media</label>
+            <input id="edit-cr-url" type="text" value="${k.file_url}" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+          </div>
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold cursor-pointer">Simpan Perubahan</button>
+          </div>
+        </form>
+      `
+      );
+    }
+
+    function saveEditCreative(e, id) {
+      e.preventDefault();
+      const idx = appState.creativeContents.findIndex(k => k.id === id);
+      if (idx !== -1) {
+        appState.creativeContents[idx].judul = document.getElementById('edit-cr-judul').value.trim();
+        appState.creativeContents[idx].file_url = document.getElementById('edit-cr-url').value.trim();
+        showToast('Konten kreatif berhasil diperbarui.');
+      }
+      closeModal();
+      renderContent();
+    }
+
+    function deleteCreativeContent(id) {
+      appState.creativeContents = appState.creativeContents.filter(k => k.id !== id);
+      showToast('Konten promo telah dihapus.', 'info');
+      renderContent();
+    }
+
+    // ==================== NOTIFIKASI MODAL (FR24) ====================
+    function openNotificationsModal() {
+      appState.notifications.forEach(n => (n.belum_dibaca = false));
+      updateNotifBadge();
+
+      openModal(
+        'Pusat Notifikasi Sistem (FR24)',
+        `
+        <div class="space-y-3">
+          ${appState.notifications
+            .map(
+              n => `
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-900">${n.judul}</span>
+                <span class="text-[10px] text-slate-400">${n.waktu}</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1">${n.pesan}</p>
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+      `
+      );
+    }
+
+    // Inisialisasi ikon awal saat halaman dimuat
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+    });
+  </script>
+  <script src="api.js"></script>
+</body>
+</html>
